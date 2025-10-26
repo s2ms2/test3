@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>音楽付きスライドショー（縦スクロール）</title>
+  <style>
+    body {
+      margin: 0;
+      background-color: #d8d4f7;
+      font-family: sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* 音楽ON/OFFボタン */
+    button {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background-color: white;
+      border: none;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      font-size: 24px;
+      cursor: pointer;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      transition: transform 0.2s, box-shadow 0.2s;
+      z-index: 1000;
+    }
+    button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    /* スライドショー全体（縦方向） */
+    .slideshow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      scroll-snap-type: y mandatory;
+      -webkit-overflow-scrolling: touch;
+      width: 100%;
+      height: auto;
+    }
+
+    /* 画像それぞれ */
+    .slide {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 1s ease, transform 1s ease;
+      scroll-snap-align: center;
+      margin: 40px 0;
+    }
+    .slide.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .slide img {
+      width: 90%;
+      height: auto;
+      object-fit: contain;
+      max-width: 900px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    /* スマホ対応 */
+    @media (max-width: 768px) {
+      .slide img {
+        width: 95%;
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 音楽再生ボタン -->
+  <button id="musicToggle">▶️</button>
+  <audio id="bgm" loop>
+    <source src="music.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- スライドショー（縦スクロール） -->
+  <div class="slideshow">
+    <div class="slide"><img src="image1.jpg" alt="image1"></div>
+    <div class="slide"><img src="image2.jpg" alt="image2"></div>
+    <div class="slide"><img src="image3.jpg" alt="image3"></div>
+    <div class="slide"><img src="image4.jpg" alt="image4"></div>
+    <div class="slide"><img src="image5.jpg" alt=""></div>
+  </div>
+
+  <script>
+    // 音楽のON/OFF制御
+    const btn = document.getElementById('musicToggle');
+    const audio = document.getElementById('bgm');
+    let isPlaying = false;
+
+    btn.addEventListener('click', () => {
+      if (isPlaying) {
+        audio.pause();
+        btn.textContent = '▶️';
+      } else {
+        audio.play();
+        btn.textContent = '⏸️';
+      }
+      isPlaying = !isPlaying;
+    });
+
+    // フェードインアニメーション（スクロール時）
+    const slides = document.querySelectorAll('.slide');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.3 });
+
+    slides.forEach(slide => observer.observe(slide));
+  </script>
+
+</body>
+</html>
